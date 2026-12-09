@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skeld Pathfinder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap">
+<meta name="claude:search" content="An interactive Among Us pathfinding visualizer for The Skeld map. Pick a start and destination room and see the shortest route found by breadth-first search for Crewmates (hallways only) versus Impostors (hallways plus vents), with the vent advantage computed. Soft pink and lavender pastel graph diagram with a cute ribbon title.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff0f7;--card:#fffafd;--text:#4a2147;--muted:#a0719a;--edge:#f6d0e4;--node:#ffe0ef;--stroke:#ec9fc6;
+--crew:#6aa8ff;--imp:#ff4d9a;--vent:#b57cff;--start:#34d399;--end:#ffb347}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#21102f;--card:#2f1a43;--text:#ffeaf6;--muted:#d3a5cc;--edge:#4d2d69;--node:#3f2559;--stroke:#8d5cb5;--crew:#8ec5ff;--imp:#ff7ab8;--vent:#d8b4fe;--start:#3ddc97;--end:#ffc266}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#21102f;--card:#2f1a43;--text:#ffeaf6;--muted:#d3a5cc;--edge:#4d2d69;--node:#3f2559;--stroke:#8d5cb5;--crew:#8ec5ff;--imp:#ff7ab8;--vent:#d8b4fe;--start:#3ddc97;--end:#ffc266}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% 0%,var(--node),var(--bg) 50%);color:var(--text);font-family:"Quicksand",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px 40px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--card);padding:16px;border-radius:22px;box-shadow:0 4px 18px rgba(255,77,154,.18)}
+label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:4px;flex:1;min-width:150px}
+select{font:inherit;font-size:1rem;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--text)}
+button{font:inherit;padding:10px 14px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);color:var(--text);cursor:pointer}
+button:hover{border-color:var(--vent)}
+.summary{margin:16px 0;padding:14px 18px;border-radius:22px;background:var(--card);box-shadow:0 4px 18px rgba(255,77,154,.18);display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
+.stat b{font-size:1.3rem}
+.stat span{display:block;font-size:.75rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:22px;padding:14px;box-shadow:0 4px 18px rgba(255,77,154,.18)}
+.card h2{font-size:1.1rem;margin:0 0 2px}
+.crew h2{color:var(--crew)}.imp h2{color:var(--imp)}
+.route{font-size:.9rem;color:var(--muted);min-height:2.6em;margin:2px 0 6px}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.8rem;margin-top:14px;justify-content:center}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.flow{stroke-dasharray:10 8;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🎀 Skeld Pathfinder ✨</h1>
+<p class="sub">Pick two rooms and compare the shortest route for Crewmates (hallways) and Impostors (hallways + vents), found with breadth-first search.</p>
+<div class="controls">
+<label>Start room<select id="from"></select></label>
+<button id="swap" title="Swap rooms">⇄</button>
+<label>Destination<select id="to"></select></label>
+</div>
+<div class="summary" id="summary"></div>
+<div class="grid">
+<div class="card crew"><h2>Crewmate</h2><div class="route" id="r-c"></div><div id="m-c"></div></div>
+<div class="card imp"><h2>Impostor</h2><div class="route" id="r-i"></div><div id="m-i"></div></div>
+</div>
+<div class="legend">
+<span><i style="border-color:var(--stroke)"></i>Hallway</span>
+<span><i style="border-color:var(--vent);border-top-style:dashed"></i>Vent shortcut</span>
+<span><i style="border-color:var(--crew)"></i>Crewmate route</span>
+<span><i style="border-color:var(--imp)"></i>Impostor route</span>
+</div>
+</div>
+<script>
+const rooms={A:"Cafeteria",B:"Weapons",C:"Navigation",D:"O2",E:"Shields",F:"Communications",G:"Storage",H:"Admin",I:"Electrical",J:"Lower Engine",K:"Security",L:"Reactor",M:"Upper Engine",N:"MedBay"};
+const pos={A:[400,90],B:[590,70],C:[740,210],D:[640,160],E:[650,330],F:[560,450],G:[410,410],H:[450,250],I:[260,450],J:[130,380],K:[210,290],L:[50,250],M:[130,120],N:[290,190]};
+const crewEdges="AB AG AH AM AN BC BD BE CD CE DE EF EG FG GH GI GJ IJ JK JL JM KL KM LM MN".split(" ");
+const ventEdges="AC AD AE BH CH DH EH IK IN KN".split(" ");
+const impEdges=crewEdges.concat(ventEdges);
+const verts=Object.keys(rooms);
+function build(edges){const g={};verts.forEach(v=>g[v]=[]);edges.forEach(e=>{g[e[0]].push(e[1]);g[e[1]].push(e[0])});verts.forEach(v=>g[v].sort());return g}
+const gC=build(crewEdges),gI=build(impEdges);
+function bfs(g,s){const q=[s],d={[s]:0},p={[s]:null};while(q.length){const c=q.shift();for(const n of g[c])if(!(n in d)){d[n]=d[c]+1;p[n]=c;q.push(n)}}return{d,p}}
+function path(g,s,t){const{d,p}=bfs(g,s);const out=[];for(let c=t;c;c=p[c])out.push(c);return{route:out.reverse(),dist:d[t]}}
+function drawMap(el,edges,route,color,s,t,showVents){
+const onPath=new Set();for(let i=0;i<route.length-1;i++)onPath.add([route[i],route[i+1]].sort().join(""));
+let h='<svg viewBox="0 0 800 510" role="img" aria-label="Skeld map">';
+edges.forEach(e=>{const isV=ventEdges.includes(e);if(isV&&!showVents)return;const[a,b]=[pos[e[0]],pos[e[1]]];
+if(!onPath.has(e))h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${isV?'var(--vent)':'var(--edge)'}" stroke-width="${isV?2:3}" ${isV?'stroke-dasharray="6 6" opacity=".55"':''}/>`});
+edges.forEach(e=>{if(!onPath.has(e))return;const[a,b]=[pos[e[0]],pos[e[1]]];
+h+=`<line class="flow" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${color}" stroke-width="6" stroke-linecap="round"/>`});
+verts.forEach(v=>{const[x,y]=pos[v];const on=route.includes(v);
+const fill=v===s?'var(--start)':v===t?'var(--end)':on?color:'var(--node)';
+h+=`<circle cx="${x}" cy="${y}" r="${on?20:16}" fill="${fill}" stroke="${on?color:'var(--stroke)'}" stroke-width="3"/>`;
+h+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${on?'#fff':'var(--muted)'}">${v}</text>`;
+h+=`<text x="${x}" y="${y+(y>400?-28:36)}" text-anchor="middle" font-size="13" fill="var(--text)" font-weight="${on?700:400}">${rooms[v]}</text>`});
+el.innerHTML=h+'</svg>'}
+const from=document.getElementById('from'),to=document.getElementById('to');
+verts.forEach(v=>{from.add(new Option(rooms[v],v));to.add(new Option(rooms[v],v))});
+from.value='A';to.value='H';
+function update(){
+const s=from.value,t=to.value;
+const c=path(gC,s,t),i=path(gI,s,t);
+const adv=c.dist-i.dist,pct=c.dist?(adv/c.dist*100):0;
+const names=r=>r.map(v=>rooms[v]).join(' → ');
+document.getElementById('r-c').textContent=`${c.dist} transition${c.dist===1?'':'s'}: ${names(c.route)}`;
+document.getElementById('r-i').textContent=`${i.dist} transition${i.dist===1?'':'s'}: ${names(i.route)}`;
+drawMap(document.getElementById('m-c'),crewEdges,c.route,'var(--crew)',s,t,false);
+drawMap(document.getElementById('m-i'),impEdges,i.route,'var(--imp)',s,t,true);
+document.getElementById('summary').innerHTML=
+`<div class="stat"><b>${c.dist}</b><span>Crewmate distance</span></div>
+<div class="stat"><b>${i.dist}</b><span>Impostor distance</span></div>
+<div class="stat"><b>${adv}</b><span>Vent Advantage</span></div>
+<div class="stat"><b>${pct.toFixed(1)}%</b><span>Percentage Vent Advantage</span></div>
+<div style="color:var(--muted);flex:1;min-width:200px">${s===t?'Same room: pick a different destination.':adv>0?'Vents save the Impostor '+adv+' transition'+(adv>1?'s':'')+' here.':'No vent shortcut helps on this route.'}</div>`}
+from.onchange=to.onchange=update;
+document.getElementById('swap').onclick=()=>{const x=from.value;from.value=to.value;to.value=x;update()};
+update();
+</script>
+</body>
+</html>
