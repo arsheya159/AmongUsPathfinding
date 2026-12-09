@@ -1,0 +1,92 @@
+Start,Destination,Crewmate Distance,Imposter Distance,Vent Advantage,Percentage Vent Advantage
+Cafeteria,Weapons,1,1,0,0.0
+Cafeteria,Navigation,2,1,1,50.0
+Cafeteria,O2,2,1,1,50.0
+Cafeteria,Shields,2,1,1,50.0
+Cafeteria,Communications,2,2,0,0.0
+Cafeteria,Storage,1,1,0,0.0
+Cafeteria,Admin,1,1,0,0.0
+Cafeteria,Electrical,2,2,0,0.0
+Cafeteria,Lower Engine,2,2,0,0.0
+Cafeteria,Security,2,2,0,0.0
+Cafeteria,Reactor,2,2,0,0.0
+Cafeteria,Upper Engine,1,1,0,0.0
+Cafeteria,MedBay,1,1,0,0.0
+Weapons,Navigation,1,1,0,0.0
+Weapons,O2,1,1,0,0.0
+Weapons,Shields,1,1,0,0.0
+Weapons,Communications,2,2,0,0.0
+Weapons,Storage,2,2,0,0.0
+Weapons,Admin,2,1,1,50.0
+Weapons,Electrical,3,3,0,0.0
+Weapons,Lower Engine,3,3,0,0.0
+Weapons,Security,3,3,0,0.0
+Weapons,Reactor,3,3,0,0.0
+Weapons,Upper Engine,2,2,0,0.0
+Weapons,MedBay,2,2,0,0.0
+Navigation,O2,1,1,0,0.0
+Navigation,Shields,1,1,0,0.0
+Navigation,Communications,2,2,0,0.0
+Navigation,Storage,2,2,0,0.0
+Navigation,Admin,3,1,2,66.67
+Navigation,Electrical,3,3,0,0.0
+Navigation,Lower Engine,3,3,0,0.0
+Navigation,Security,4,3,1,25.0
+Navigation,Reactor,4,3,1,25.0
+Navigation,Upper Engine,3,2,1,33.33
+Navigation,MedBay,3,2,1,33.33
+O2,Shields,1,1,0,0.0
+O2,Communications,2,2,0,0.0
+O2,Storage,2,2,0,0.0
+O2,Admin,3,1,2,66.67
+O2,Electrical,3,3,0,0.0
+O2,Lower Engine,3,3,0,0.0
+O2,Security,4,3,1,25.0
+O2,Reactor,4,3,1,25.0
+O2,Upper Engine,3,2,1,33.33
+O2,MedBay,3,2,1,33.33
+Shields,Communications,1,1,0,0.0
+Shields,Storage,1,1,0,0.0
+Shields,Admin,2,1,1,50.0
+Shields,Electrical,2,2,0,0.0
+Shields,Lower Engine,2,2,0,0.0
+Shields,Security,3,3,0,0.0
+Shields,Reactor,3,3,0,0.0
+Shields,Upper Engine,3,2,1,33.33
+Shields,MedBay,3,2,1,33.33
+Communications,Storage,1,1,0,0.0
+Communications,Admin,2,2,0,0.0
+Communications,Electrical,2,2,0,0.0
+Communications,Lower Engine,2,2,0,0.0
+Communications,Security,3,3,0,0.0
+Communications,Reactor,3,3,0,0.0
+Communications,Upper Engine,3,3,0,0.0
+Communications,MedBay,3,3,0,0.0
+Storage,Admin,1,1,0,0.0
+Storage,Electrical,1,1,0,0.0
+Storage,Lower Engine,1,1,0,0.0
+Storage,Security,2,2,0,0.0
+Storage,Reactor,2,2,0,0.0
+Storage,Upper Engine,2,2,0,0.0
+Storage,MedBay,2,2,0,0.0
+Admin,Electrical,2,2,0,0.0
+Admin,Lower Engine,2,2,0,0.0
+Admin,Security,3,3,0,0.0
+Admin,Reactor,3,3,0,0.0
+Admin,Upper Engine,2,2,0,0.0
+Admin,MedBay,2,2,0,0.0
+Electrical,Lower Engine,1,1,0,0.0
+Electrical,Security,2,1,1,50.0
+Electrical,Reactor,2,2,0,0.0
+Electrical,Upper Engine,2,2,0,0.0
+Electrical,MedBay,3,1,2,66.67
+Lower Engine,Security,1,1,0,0.0
+Lower Engine,Reactor,1,1,0,0.0
+Lower Engine,Upper Engine,1,1,0,0.0
+Lower Engine,MedBay,2,2,0,0.0
+Security,Reactor,1,1,0,0.0
+Security,Upper Engine,1,1,0,0.0
+Security,MedBay,2,1,1,50.0
+Reactor,Upper Engine,1,1,0,0.0
+Reactor,MedBay,2,2,0,0.0
+Upper Engine,MedBay,1,1,0,0.0
